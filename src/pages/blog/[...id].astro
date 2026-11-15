@@ -11,7 +11,18 @@ const dateFmt = new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day
 ---
 <BaseLayout title={post.data.title} description={post.data.description}>
   <div class="article-wrap">
-    <header class="article-head"><div class="eyebrow">{post.data.category}</div><h1>{post.data.title}</h1><div class="meta"><time>{dateFmt.format(post.data.pubDate)}</time></div></header>
+    <header class="article-head"><div class="eyebrow">{post.data.category}</div><h1>{post.data.title}</h1><div class="meta"><time>{dateFmt.format(post.data.pubDate)}</time>{post.data.category === '周报' && <span class="weekly-views">阅读量 <span id="vercount_value_page_pv">—</span> 次</span>}</div></header>
+    {post.data.category === '周报' && (
+      <script is:inline>
+        // Weekly reports use a third-party page-view counter; skip local previews.
+        if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+          const tracker = document.createElement('script');
+          tracker.src = 'https://events.vercount.one/js';
+          tracker.defer = true;
+          document.head.appendChild(tracker);
+        }
+      </script>
+    )}
     {headings.length > 1 && <div class="note" style="margin-top:26px"><strong>文章目录</strong><br/>{headings.filter(h=>h.depth<=3).map(h=><a style="display:block;margin-top:7px" href={`#${h.slug}`}>{'—'.repeat(Math.max(0,h.depth-2))} {h.text}</a>)}</div>}
     <article><Content /></article>
     <script src="https://giscus.app/client.js"
